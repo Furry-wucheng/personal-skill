@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "chapter": {
+    "title": ["Vaughn 篇", "Episode Vaughn"],
+    "no_suitable_save": ["没有合适的存档。可从「特别篇」进入 Vaughn 篇。", "No suitable save. Start Vaughn's episode from Specials."]
+  },
+  "gallery": {"mode": "fallback"},
+  "save_naming": {"mode": "local"},
+  "entry_labels": ["VauStory"],
+  "settings": {
+    "adult_content": {
+      "preference": "show_nsfw",
+      "enabled": ["当前设置：成人内容已开启", "Current setting: adult content is on"],
+      "disabled": ["当前设置：成人内容已关闭", "Current setting: adult content is off"]
+    }
+  },
+  "nodes": {
+    "opening": {
+      "column": 0,
+      "source": {"file": "ep_vaughn.rpy", "lines": [1, 46]},
+      "title": ["Vaughn 开场", "Vaughn's opening"],
+      "description": ["从特别篇进入 Vaughn 篇。", "Vaughn's episode begins in the Specials menu."]
+    },
+    "choice": {
+      "column": 1,
+      "source": {"file": "ep_vaughn.rpy", "lines": [47, 47]},
+      "title": ["晨间选单", "Morning choice"],
+      "description": ["在「设置」中开启「成人内容」，进入 Vaughn 篇并推进至晨间选单。", "Enable adult content in Preferences, then advance to the morning choice in Vaughn's episode."],
+      "is_choice": true,
+      "setting": "adult_content",
+      "start": {"opening": null}
+    },
+    "indulge": {
+      "column": 2,
+      "source": {"file": "ep_vaughn.rpy", "lines": [48, 76]},
+      "title": ["放纵", "Indulge"],
+      "description": ["开启「成人内容」，在晨间选单选择「放纵」。", "Enable adult content and select Indulge at the morning choice."],
+      "parent_choice": "choice",
+      "setting": "adult_content",
+      "start": {"opening": null, "choice": null}
+    },
+    "later": {
+      "column": 2,
+      "source": {"file": "ep_vaughn.rpy", "lines": [77, 84]},
+      "title": ["下次再说", "Some other time"],
+      "description": ["开启「成人内容」，在晨间选单选择「下次再说」。", "Enable adult content and select Some other time at the morning choice."],
+      "parent_choice": "choice",
+      "setting": "adult_content",
+      "start": {"opening": null, "choice": null}
+    },
+    "skip": {
+      "column": 2,
+      "source": {"file": "ep_vaughn.rpy", "lines": [85, 100]},
+      "title": ["晨间替代剧情", "An alternate morning"],
+      "description": ["在开场分流前关闭「成人内容」。游戏会自动走这条路线，晨间选单不会出现。", "Turn off adult content before the opening split. The game takes this route automatically and skips the morning choice."],
+      "setting": "adult_content",
+      "start": {"opening": 15}
+    },
+    "join": {
+      "column": 3,
+      "source": {"file": "ep_vaughn.rpy", "lines": [101, 148]},
+      "title": ["晨间剧情继续", "The morning continues"],
+      "description": ["沿刚才选择的路线继续阅读。", "Continue reading along the route you took."]
+    },
+    "village": {
+      "column": 4,
+      "source": {"file": "ep_vaughn.rpy", "lines": [149, 414]},
+      "title": ["熊族村落", "Bear village"],
+      "description": ["你已读到村落中的剧情。", "You have reached the village scene."]
+    },
+    "council": {
+      "column": 5,
+      "source": {"file": "ep_vaughn.rpy", "lines": [415, 563]},
+      "title": ["熊族议事厅", "Bear council hall"],
+      "description": ["你已读到议事厅内的剧情。", "You have reached the council hall scene."]
+    },
+    "closing": {
+      "column": 6,
+      "source": {"file": "ep_vaughn.rpy", "lines": [564, 605]},
+      "title": ["Vaughn 篇尾声", "Vaughn's closing scene"],
+      "description": ["你已读到本篇尾声。", "You have reached the closing scene."]
+    }
+  },
+  "edges": [
+    ["opening", "choice"],
+    ["opening", "skip"],
+    ["choice", "indulge"],
+    ["choice", "later"],
+    ["indulge", "join"],
+    ["later", "join"],
+    ["skip", "join"],
+    ["join", "village"],
+    ["village", "council"],
+    ["council", "closing"]
+  ],
+  "preview_edges": [
+    ["opening", "choice"],
+    ["opening", "skip"],
+    ["choice", "indulge"],
+    ["choice", "later"]
+  ],
+  "cgs": {
+    "vau_cg_1": {
+      "node": "indulge",
+      "title": ["Vaughn 篇 CG 1", "Vaughn CG 1"],
+      "route": ["放纵分支 · 第一张", "Indulge route · First CG"],
+      "condition": ["开启「成人内容」，在 Vaughn 篇的晨间选单选「放纵」。进入分支后的第一段对话会出现这张 CG。", "Enable adult content and select Indulge at the morning choice. This CG appears at the first dialogue in the branch."],
+      "asset": "images/cgs/vau_cg_1.png",
+      "setting": "adult_content",
+      "requires_setting": true,
+      "map_checkpoints": ["choice", "opening"],
+      "start": {"opening": null, "choice": null, "indulge": 48}
+    },
+    "vau_cg_2": {
+      "node": "indulge",
+      "title": ["Vaughn 篇 CG 2", "Vaughn CG 2"],
+      "route": ["放纵分支 · 第二张", "Indulge route · Second CG"],
+      "condition": ["在晨间选单选「放纵」，看过第一张 CG 后沿同一分支继续阅读。无需额外选择。", "Choose Indulge and continue along that branch past the first CG. No additional choice is needed."],
+      "asset": "images/cgs/vau_cg_2.png",
+      "setting": "adult_content",
+      "requires_setting": true,
+      "map_checkpoints": ["choice", "opening"],
+      "start": {"opening": null, "choice": null, "indulge": 63}
+    },
+    "bearhall_cg": {
+      "node": "council",
+      "title": ["熊族议事厅", "Bear council hall"],
+      "route": ["后段共同路线", "Later in the shared story"],
+      "condition": ["Vaughn 篇后段会自动出现这张 CG。晨间任一分支都能到达，汇合后继续阅读即可。", "This CG appears automatically later in Vaughn's episode. Any morning branch reaches it after the routes rejoin."],
+      "asset": "images/cgs/bearhall.png",
+      "map_checkpoints": ["village", "join", "opening"],
+      "start": {"opening": null, "choice": null, "indulge": null, "later": null, "skip": null, "join": null, "village": null, "council": 530}
+    }
+  }
+}

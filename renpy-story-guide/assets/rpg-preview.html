@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__GUIDE_TITLE__</title>
+<style>
+:root{--green:#234b3d;--ink:#26352e;--muted:#56645b;--edge:#87988a;--line:#d4d7c9;--paper:#f4f2e9;--card:#fffdf5;--gold:#8b5a20;--serif:"Songti SC","STSong",SimSun,serif;--sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}p,h1,h2,h3{margin:0}button,input,select{font:inherit;color:inherit}button,select,summary{cursor:pointer}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #986c32;outline-offset:3px}button{border:0}button:disabled{cursor:default}
+header{background:#1c352b;color:#fff9e6;border-bottom:3px solid #b59760}main,.bar{max-width:1440px;margin:auto;padding:0 clamp(14px,3vw,48px)}.bar{display:flex;align-items:center;gap:12px;min-height:60px}.brand{font:650 24px var(--serif)}.mark{width:31px;height:31px;border:1px solid #c7a977;color:#e6c58d;display:grid;place-content:center;font:22px var(--serif)}.edition{margin-left:auto;font-size:13px;color:#d6dfd2}
+nav{display:flex;gap:5px;overflow-x:auto;padding:13px 0}.tab{background:transparent;border-radius:5px;padding:7px 14px;white-space:nowrap;font-weight:600;color:#536254}.tab[aria-pressed=true]{background:#dce5d7;color:var(--green)}.tab:hover{background:#e2e7dc}.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,29vw,400px);gap:17px;align-items:start}.panel{border:1px solid var(--line);background:var(--card);border-radius:8px;overflow:hidden}
+.maphead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 21px;padding:17px 0 12px}.maphead h1{font:650 clamp(20px,2vw,29px)/1.25 var(--serif)}.legend{display:flex;flex-wrap:wrap;gap:9px;font-size:12px;color:var(--muted)}.legend span{white-space:nowrap}.legend b{color:var(--green)}.legend .gold{color:var(--gold)}
+.canvas{position:relative;background-color:#f1f2e9;background-image:radial-gradient(#cdd3c4 .8px,transparent .85px);background-size:15px 15px;border-block:1px solid var(--line);overflow-x:auto;overscroll-behavior-x:contain;padding:53px 18px}.graph{position:relative;margin:auto;display:grid;grid-template-columns:repeat(var(--columns),minmax(132px,1fr));width:max(100%,calc(var(--columns) * 160px - 28px));gap:52px 28px;align-items:center;justify-items:center}.graph svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.flow-node{width:100%;max-width:230px;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-height:70px;padding:7px 8px;border:1px solid #9da99b;border-radius:6px;background:#fffdf7;line-height:1.35}.flow-node strong{font-size:16px}.flow-node small{font-size:12px;color:#526459}.flow-node.done{border-color:#74917c;background:#e4ecde}.flow-node.current{background:var(--green);border-color:var(--green);color:white}.flow-node.current small{color:#e8efdf}.flow-node[aria-pressed=true]{outline:2px solid #ac8c50;outline-offset:3px}.flow-node:hover{box-shadow:0 1px 6px #203b322e}.flow-node .flag{display:inline-block;background:#f3ddb2;color:#593c18;font-size:11px;padding:1px 5px;border-radius:3px;margin-left:6px;vertical-align:middle}.gate{width:auto;background:#eef1e7;border:1px dashed #98a491;border-radius:22px;padding:8px 16px;min-height:0;font-size:13px}.route-label{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:#f1f2e9;font-size:12px;line-height:1.3;color:#415549;padding:0 6px}.mapfoot{padding:10px 17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}.mapfoot button{margin-left:auto;color:var(--green);background:none;text-decoration:underline;text-underline-offset:3px}
+.hero{isolation:isolate;position:relative;display:flex;flex-direction:column;justify-content:end;min-height:121px;padding:15px 20px;color:#fffef6;background:#294636}.hero img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#172e21df,#1b2b1ba8)}.hero h2{font:650 clamp(20px,1.8vw,27px)/1.35 var(--serif);margin:4px 0}.chapter{font-size:12px;color:#f9dfad}.place{font-size:13px}.sheet{padding:15px 18px 17px}.lead{font-size:16px;margin:11px 0}.path{padding-left:1.5em;margin:8px 0 12px}.path li{margin:4px 0}.path li::marker{color:var(--green);font-weight:700}
+.clock{display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.clock input,.clock select{background:white;border:1px solid #b6c0b2;border-radius:3px;padding:2px 3px}.clock input{width:52px}.window{font-size:12px}.warning,.wait{margin:12px 0;background:#f6ecd7;border-left:4px solid #a37b39;padding:10px 12px;color:#584323;font-size:14px}.wait{background:#edf2ed;border-color:#6b8373;color:var(--green)}.more{border-top:1px solid var(--line);padding-top:9px;font-size:13px;color:var(--muted)}.more p{margin-top:6px}.event{margin-top:14px;display:flex;gap:7px;flex-wrap:wrap}.btn,.back{padding:7px 10px;background:#f8f9f0;border:1px solid #a9b5a4;border-radius:4px;font-size:13px;font-weight:600}.btn.primary{background:var(--green);color:white}.back{background:none;color:var(--muted);border-color:transparent;font-weight:400}.back:disabled{display:none}.branch{font-size:13px;margin:8px 0}.foot{color:var(--muted);font-size:12px;padding:10px 2px 24px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.hero{min-height:98px}.maphead{margin:0 13px}.panel{scroll-margin-top:8px}}@media(max-width:490px){.bar{min-height:50px}.brand{font-size:18px}.edition{font-size:10px}.tab{padding:6px 9px;font-size:13px}.canvas{padding:25px 12px}.flow-node{padding:7px;min-height:56px}.flow-node strong{font-size:14px}.flow-node small,.flow-node .flag{font-size:10px}.flow-node.gate{width:auto;min-height:0}.maphead{flex-wrap:wrap}.legend{font-size:11px}.mapfoot{font-size:12px}}
+#returnMap{display:none}@media(max-width:820px){#returnMap{display:inline-block;margin-bottom:8px;border:0;background:transparent;color:var(--green);text-decoration:underline;padding:0}}
+.panel{min-width:0}.mapfoot .pan{display:inline-flex;gap:5px}.pan[hidden]{display:none}.mapfoot .pan button{margin:0;border:1px solid var(--line);border-radius:3px;padding:1px 9px;text-decoration:none}.pan button:disabled{opacity:.4}
+</style>
+<style>
+.browse{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0 0;color:var(--muted);font-size:13px}.browse select{max-width:min(350px,90vw);padding:5px;border:1px solid var(--line);border-radius:4px;background:var(--card)}.browse button{margin-left:auto;color:var(--green);background:transparent;text-decoration:underline}.browse small{font-size:12px}nav{flex-wrap:wrap;gap:3px}.tab{padding:5px 9px;font-size:14px}.related details,.source-info{margin:7px 0;color:var(--muted);font-size:13px}.related p{margin:5px 0}.related h3{font-size:14px;margin-top:12px}.route-label{font-size:11px;max-width:146px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.branch input[type=number]{width:62px}.foot{display:flex;gap:12px;flex-wrap:wrap}
+</style>
+<style>
+.canvas{padding-block:14px}.graph{padding:36px 0 32px;row-gap:26px}.chapter-band{position:absolute;inset:-34px 0 auto;justify-self:stretch;border-top:2px solid #a6b7a0;padding:2px 0;color:#506a56;font-size:12px;line-height:1.5}.chapter-band span{position:sticky;left:8px;display:inline-block;background:#f1f2e9}
+</style>
+<style>
+.route-legend,.visible-routes{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;padding:0 20px 9px;font-size:12px;color:var(--muted)}.route-legend i{display:inline-block;width:23px;vertical-align:middle;border-top:2px solid #465058;margin-right:4px}.route-legend .dash{border-top-style:dashed}.route-legend .faint{opacity:.35;border-top-style:dashed}.visible-routes:empty{display:none}.color-key{display:inline-flex;align-items:center;gap:5px}.color-key::before{content:"";width:11px;height:11px;border-radius:3px;background:var(--route-color)}.flow-node.unavailable:not([aria-pressed=true]){border-color:#bfc6ba;background:#f1f3ea;color:#697366}.flow-node.unavailable small{color:#727a70}.route-label{font-weight:600;pointer-events:auto}.route-overview{margin:0 0 13px;padding:0 0 12px;border-bottom:1px solid var(--line);font-size:14px}.route-overview p{margin:4px 0}.route-overview .color-key{margin-right:8px;font-weight:600}.route-overview button{border:0;background:none;padding:2px 0;margin:2px 12px 0 0;color:var(--green);text-align:left;text-decoration:underline;text-underline-offset:3px}.route-overview .muted{font-size:12px;color:var(--muted)}
+</style>
+<header><div class="bar"><strong class="brand">__GUIDE_TITLE__</strong><span class="edition">攻略预览</span></div></header>
+<main><div class="browse"><label>攻略目录　<select id="lookup" aria-label="查找主线、支线或 CG"></select></label><button id="chooseData" type="button">读取本机 guide.json</button><input id="dataFile" type="file" accept=".json,application/json" hidden></div><nav id="nav" aria-label="选择主线章节"></nav>
+<div class="layout"><section class="panel" id="mapPanel" aria-label="主线流程图"><div class="maphead"><h1 id="mapTitle"></h1><div class="legend"><span><b>●</b> 当前进度</span><span><b>✓</b> 已走过</span><span class="gold">⚑ 存档点</span></div></div>
+<div class="route-legend" aria-label="连线图例"><span><i></i>已走过</span><span><i class="dash"></i>尚未走过</span><span><i class="faint"></i>当前进度不可达</span></div>
+<div class="visible-routes" id="routeKeys" aria-label="视野内的路线颜色"></div>
+<div class="canvas" id="mapViewport" tabindex="0" aria-label="从左向右的主线流程图"><div id="graph" class="graph"></div></div>
+<div class="mapfoot"><span>向右浏览后续，点节点查看走法。</span><span class="pan" id="pan" hidden><button id="panLeft" aria-label="向左查看路线">←</button><button id="panRight" aria-label="向右查看路线">→</button></span><button id="locate">定位当前进度</button></div></section>
+<section class="panel" id="detail" aria-label="节点详情"><div class="hero"><p class="chapter" id="chapter"></p><h2 id="title" tabindex="-1"></h2><p class="place" id="place"></p></div>
+<div class="sheet"><button id="returnMap">↑ 回到流程图</button><div class="clock"><strong>模拟时间</strong><label>第 <input id="day" type="number" min="1" max="9999" aria-label="模拟天数"> 天</label><select id="hour" aria-label="模拟小时"></select><span id="window" class="window"></span></div>
+<div id="conditions"></div><div id="wait"></div><p class="lead" id="lead"></p><ol id="steps" class="path"></ol><div id="warn"></div><details id="more" class="more"><summary id="question"></summary><p id="answer"></p></details><div class="event" id="actions"></div></div></section>
+</div><p class="foot"><span id="source" role="status"></span><span>页内模拟进度</span></p></main>
+<script>
+"use strict";
+
+</script>
+<script type="application/json" id="game-guide">__GUIDE_JSON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const create=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
+const pad=n=>String(n).padStart(2,"0");
+let data,pages,chapters,sectionFor,guideLinks,edges,mainChart,chart,page,selected,day,hour,route,facts,clocks,positionedCG=null;
+let mountedChart=null;
+let inspectedEdge=null;
+const commonLine={key:"common",name:"公共路线",color:"#4b5159"};
+const branchPalette=["#7950a0","#168173","#aa456f","#75601a","#415a9e","#39732f","#9c493b","#17768c"];
+let lineStyles,nodeStyles,routeTypes,chapterEdges=[];
+function colorKey(style){
+ const el=create("span",style.name,"color-key");el.style.setProperty("--route-color",style.color);return el;
+}
+// Follow the game's persistent route conditions separately from local forks.
+// Local branch colours survive along a chain only while every incoming path shares them.
+function indexRoutes(){
+ lineStyles=new Map();nodeStyles=new Map();routeTypes=new Map();
+ const stylesByResult=new Map(),stylesByFork=new Map();
+ const main=mainChart.links;
+ const order=Object.keys(pages).sort((a,b)=>pages[a].column-pages[b].column);
+ const grouped=(list,slot)=>{const m=new Map();for(const edge of list){const id=edge[slot];if(!m.has(id))m.set(id,[]);m.get(id).push(edge)}return m};
+ const mainOut=grouped(main,0);
+ for(const key of new Set(main.flatMap(([a,b])=>[guideLinks[guideKey(a,b)].condition,pages[b].walk?.result]).filter(Boolean))){
+  const style={key,name:data.walkthrough.facts[key]?.label||key,color:data.walkthrough.facts[key]?.color||["#2468ac","#b65a15",...branchPalette][stylesByResult.size%(2+branchPalette.length)]};
+  stylesByResult.set(key,style);
+  const reached=new Set([data.walkthrough.entry]);
+  for(const a of order)if(reached.has(a)){
+   for(const [,b] of mainOut.get(a)||[]){
+    const edgeKey=guideKey(a,b),required=guideLinks[edgeKey].condition||pages[b].walk?.result;
+    if(required&&required!==key)continue;
+    reached.add(b);
+    if(!lineStyles.has(edgeKey))lineStyles.set(edgeKey,[]);
+    lineStyles.get(edgeKey).push(style);
+   }
+  }
+  for(const id of reached){if(!routeTypes.has(id))routeTypes.set(id,[]);routeTypes.get(id).push(key)}
+ }
+ for(const [k,styles] of lineStyles)if(styles.length===stylesByResult.size)lineStyles.set(k,[]);
+ for(const [id,keys] of routeTypes)if(keys.length===1)nodeStyles.set(id,[stylesByResult.get(keys[0])]);
+ function localRoutes(list,side=false){
+  const incoming=grouped(list,1),outgoing=grouped(list,0),inherit=new Map();
+  for(const a of order){
+   const ins=(incoming.get(a)||[]).map(([from])=>inherit.get(guideKey(from,a))||[]);
+   const shared=(ins[0]||[]).filter(s=>ins.every(tags=>tags.includes(s)));
+   if(shared.length&&(!side||!sectionFor.has(a)))nodeStyles.set(a,[...(nodeStyles.get(a)||[]),...shared]);
+   const outs=outgoing.get(a)||[];
+   const fork=outs.length>1&&!outs.every(([,b])=>guideLinks[guideKey(a,b)]?.condition||pages[b].walk?.result);
+   const signature=outs.map(e=>e[1]).sort().join("|");
+   if(fork&&!stylesByFork.has(signature)){
+    const offset=stylesByFork.size*2;
+    stylesByFork.set(signature,new Map(outs.map(([,b],i)=>[b,{
+     key:signature+":"+b,group:signature,name:guideLinks[guideKey(a,b)]?.label||nodeName(b),
+     color:i<branchPalette.length?branchPalette[(offset+i)%branchPalette.length]:"hsl("+((i*137+offset*23)%360)+" 55% 36%)"
+    }])));
+   }
+   const continuing=outs.filter(([,b])=>!pages[b].walk?.terminal).length;
+   for(const [,b] of outs){
+    const k=guideKey(a,b),tags=shared.slice(),local=fork&&stylesByFork.get(signature).get(b);
+    if(local)tags.push(local);
+    lineStyles.set(k,[...(lineStyles.get(k)||[]),...tags]);
+    inherit.set(k,local&&continuing===1&&!pages[b].walk?.terminal?shared:tags);
+   }
+  }
+ }
+ localRoutes(main);localRoutes(edges.filter(([a,b])=>!guideLinks[guideKey(a,b)]),true);
+}
+function chosenForks(){
+ const choices=new Map();
+ const remember=tags=>{for(const s of tags||[])if(s.group)choices.set(s.group,s.key)};
+ remember(nodeStyles.get(route[0]));
+ for(let i=1;i<route.length;i++)remember(lineStyles.get(guideKey(route[i-1],route[i])));
+ return choices;
+}
+function alternateReason(tags,choices){
+ for(const s of tags||[]){
+  if(!s.group&&facts.route&&facts.route!==s.key)return "需"+s.name;
+  if(s.group&&choices.has(s.group)&&choices.get(s.group)!==s.key)return "另一走法 · "+s.name;
+ }
+ return "";
+}
+function upcomingEdges(){
+ const available=new Set(),seen=new Set([page]);
+ const paths=chart.side?edges:mainChart.links;
+ for(const [a,b] of paths.slice().sort((x,y)=>pages[x[0]].column-pages[y[0]].column)){
+  if(!seen.has(a))continue;
+  const k=guideKey(a,b),types=routeTypes.get(b),meta=guideLinks[k]||{};
+  if(facts.route&&((types&&!types.includes(facts.route))||(meta.condition&&meta.condition!==facts.route)))continue;
+  if(a===page&&meta.dayResult){
+   const time=evaluateTime(pages[a].walk);
+   if(time.ready&&meta.dayResult!==(time.late?"late":"due"))continue;
+  }
+  seen.add(b);available.add(k);
+ }
+ return {available,seen};
+}
+const trail=[],tabs=new Map();
+let sourceName="";
+const nodeName=id=>pages[id].walk?.short||pages[id].title[0];
+const guideKey=(a,b)=>a+">"+b;
+function makeChart(ids,links,name,scene,side=false){
+ const used=new Map(),ranks=new Map(),rows=[];
+ for(const id of ids.slice().sort((a,b)=>pages[a].column-pages[b].column)){
+  const incoming=links.filter(e=>e[1]===id);
+  const col=Math.max(1,...incoming.map(e=>(ranks.get(e[0])||0)+1));ranks.set(id,col);
+  if(!used.has(col))used.set(col,new Set());
+  let lane=pages[id].walk?.lane||1;while(used.get(col).has(lane))lane++;
+  used.get(col).add(lane);rows.push([id,nodeName(id),pages[id].walk?.place||"",col,lane]);
+ }
+ const lanes=Math.max(1,...rows.map(r=>r[4]));
+ for(const row of rows)if(used.get(row[3]).size===1&&!pages[row[0]].walk?.lane)row[4]="1 / span "+lanes;
+ return {name,title:name,rows,links,art:scene||"tavern",side};
+}
+function neighborhood(id){
+ const paths=edges.filter(([a,b])=>a===id||b===id);
+ // Keep optional exits from the same fork together when looking at a side route.
+ const parents=new Set(paths.filter(([,b])=>b===id).map(([a])=>a));
+ for(const pair of edges)if(parents.has(pair[0])&&pair[1]!==id&&!guideLinks[guideKey(...pair)])paths.push(pair);
+ return makeChart([...new Set([id,...paths.flat()])],paths,"支线 · "+nodeName(id),"tavern",true);
+}
+function chartOf(id){return sectionFor.has(id)?mainChart:neighborhood(id)}
+function connectChapters(){
+ let offset=0;
+ const rows=[],bands=[];
+ for(const c of chapters){
+  const width=Math.max(...c.rows.map(r=>r[3]));
+  bands.push({name:c.name,start:offset+1,width});
+  for(const [id,title,hint,col,lane] of c.rows)rows.push([id,title,hint,col+offset,lane]);
+  offset+=width;
+ }
+ const lanes=Math.max(...rows.map(r=>typeof r[4]==="number"?r[4]:1));
+ for(const r of rows)if(typeof r[4]!=="number")r[4]="1 / span "+lanes;
+ const links=edges.filter(([a,b])=>Object.hasOwn(guideLinks,guideKey(a,b))).map(([a,b])=>[a,b,guideLinks[guideKey(a,b)].label]);
+ return {title:"主线全图",rows,links,bands};
+}
+function useGuide(db,label){
+ db={...db,cgs:db.cgs||{}};
+ if(db?.schema_version!==1||!db.walkthrough?.sections?.length||!db.nodes?.[db.walkthrough.entry]||
+   !db.walkthrough.sections.every(s=>s.nodes?.length&&s.nodes.every(id=>db.nodes[id]?.title?.length))||
+   !Array.isArray(db.edges)||!db.edges.every(([a,b])=>db.nodes[a]&&db.nodes[b])||
+   !db.walkthrough.links||!db.walkthrough.clocks||!db.walkthrough.facts||!db.cgs)throw Error("这份文件没有完整的主线流程数据");
+ data=db;pages=db.nodes;edges=db.edges;guideLinks=db.walkthrough.links;sourceName=label;
+ sectionFor=new Map();chapters=[];tabs.clear();$("nav").replaceChildren();$("lookup").replaceChildren(new Option("查找节点或 CG…",""));
+ for(const section of db.walkthrough.sections){
+  const ids=new Set(section.nodes);
+  const paths=edges.filter(([a,b])=>ids.has(a)&&ids.has(b)&&Object.hasOwn(guideLinks,guideKey(a,b))).map(([a,b])=>[a,b,guideLinks[guideKey(a,b)].label]);
+  const c=makeChart(section.nodes,paths,section.name,section.art);chapters.push(c);
+  const opt=document.createElement("optgroup");opt.label=section.name;
+  for(const [id] of c.rows){sectionFor.set(id,c);opt.append(new Option(nodeName(id),id))}
+  $("lookup").append(opt);
+  const b=create("button",section.name,"tab");b.onclick=()=>inspect(sectionFor.get(page)===c?page:c.rows[0][0],false);tabs.set(c,b);$("nav").append(b);
+ }
+ mainChart=connectChapters();
+ indexRoutes();
+ const extra=document.createElement("optgroup");extra.label="地点、支线与战斗";
+ for(const id of Object.keys(pages))if(!sectionFor.has(id))extra.append(new Option(nodeName(id),id));$("lookup").append(extra);
+ const gallery=document.createElement("optgroup");gallery.label="CG 走法";
+ for(const [key,cg] of Object.entries(db.cgs))gallery.append(new Option(cg.title[0],"cg:"+key));$("lookup").append(gallery);
+ const hash=decodeURIComponent(location.hash.slice(1));page=Object.hasOwn(pages,hash)?hash:db.walkthrough.entry;
+ resetState(page);trail.length=0;selected=page;chart=chartOf(page);positionedCG=null;inspectedEdge=null;
+ $("source").textContent=sourceName+" · "+chapters.length+" 章 · "+Object.keys(pages).length+" 个节点 · "+Object.keys(db.cgs).length+" 项 CG";
+ render();revealNode(selected);
+}
+function resetState(id){
+ const w=pages[id].walk||{};day=w.day||w.minDay||1;hour=w.hours?.[0]??9;
+ facts=Object.fromEntries(Object.entries(data.walkthrough.facts).filter(([,v])=>"initial" in v).map(([k,v])=>[k,v.initial]));
+ clocks={};route=[id];const types=routeTypes.get(id);if(w.result)facts.route=w.result;else if(types?.length===1)facts.route=types[0];
+}
+function movesFrom(id){
+ const next=edges.filter(([a,b])=>a===id&&(!sectionFor.has(id)||Object.hasOwn(guideLinks,guideKey(a,b))));
+ return next.filter(([a,b])=>{
+  const m=guideLinks[guideKey(a,b)]||{};
+  if(m.condition&&facts.route&&facts.route!==m.condition)return false;
+  if(m.dayResult){const t=evaluateTime(pages[id].walk);return t.ready&&m.dayResult===(t.late?"late":"due")}
+  return true;
+ }).sort((a,b)=>Number(!!pages[a[1]].walk?.terminal)-Number(!!pages[b[1]].walk?.terminal));
+}
+function inspect(id,moveFocus=true,cg=null,edge=null){
+ selected=id;chart=chartOf(id);positionedCG=cg;inspectedEdge=edge;render(true);revealNode(id);
+ if(moveFocus && matchMedia("(max-width:820px)").matches){$("detail").scrollIntoView();$("title").focus({preventScroll:true})}
+}
+function visit(id,reset=false){
+ trail.push({page,day,hour,route:route.slice(),facts:{...facts},clocks:{...clocks}});
+ if(reset)resetState(id);
+ else{
+  const completed=pages[page].walk||{},edge=guideLinks[guideKey(page,id)]||{};
+  if(completed.clockStart)clocks[completed.clockStart]=day;
+  if(completed.setFlag)facts[completed.setFlag]=true;
+  if(edge.setFlag)facts[edge.setFlag]=true;
+  if(edge.condition)facts.route=edge.condition;
+  if(pages[id].walk?.result)facts.route=pages[id].walk.result;route=[...route,id];
+ }
+ page=id;inspect(id,false);
+}
+function jumpTo(id){visit(id,true)}
+function back(){if(!trail.length)return;({page,day,hour,route,facts,clocks}=trail.pop());inspect(page,false)}
+$("lookup").onchange=e=>{const v=e.target.value;if(v.startsWith("cg:")){const key=v.slice(3);inspect(data.cgs[key].node,true,key)}else if(v)inspect(v)};
+for(let i=0;i<24;i++)$("hour").add(new Option(pad(i)+":00",i));
+$("locate").onclick=()=>{inspect(page,false);$("graph").querySelector(".current")?.focus({preventScroll:true})};
+$("returnMap").onclick=()=>{document.getElementById("node-"+selected).focus();$("mapPanel").scrollIntoView()};
+function revealNode(id){
+ const viewport=$("mapViewport"),frame=viewport.getBoundingClientRect(),node=$("node-"+id).getBoundingClientRect();
+ if(node.left<frame.left+8 || node.right>frame.right-8)viewport.scrollLeft+=node.left-frame.left-(frame.width-node.width)/2;
+ updatePan();
+}
+function updatePan(){
+ const v=$("mapViewport"),max=v.scrollWidth-v.clientWidth;
+ $("pan").hidden=max<=2;$("panLeft").disabled=v.scrollLeft<=1;$("panRight").disabled=v.scrollLeft>=max-1;
+ const used=new Map([[commonLine.key,commonLine]]);
+ for(const segment of chapterEdges)if(segment.start<v.scrollLeft+v.clientWidth&&segment.end>v.scrollLeft)used.set(segment.style.key,segment.style);
+ const key=[...used.keys()].join(";");
+ if($("routeKeys").dataset.styles!==key){$("routeKeys").dataset.styles=key;$("routeKeys").replaceChildren(...[...used.values()].map(colorKey))}
+}
+for(const [id,direction] of [["panLeft",-1],["panRight",1]])$(id).onclick=()=>{const v=$("mapViewport");v.scrollLeft+=direction*v.clientWidth*.75};
+$("mapViewport").addEventListener("scroll",updatePan);
+new ResizeObserver(updatePan).observe($("mapViewport"));
+function redrawLines(){
+ const graph=$("graph"),svg=graph.querySelector("svg");
+ if(!svg)return;
+ svg.replaceChildren();graph.querySelectorAll(".route-label").forEach(n=>n.remove());
+ const ns="http://www.w3.org/2000/svg";
+ const make=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n};
+ const defs=make("defs",{});svg.append(defs);
+ const markers=new Map();
+ function arrow(color){
+  if(!markers.has(color)){
+   const id="route-arrow-"+markers.size,m=make("marker",{id,markerWidth:7,markerHeight:7,refX:6,refY:3,orient:"auto",markerUnits:"userSpaceOnUse"});
+   m.append(make("path",{d:"M0,0 L6,3 L0,6",fill:"none",stroke:color,"stroke-width":1.6}));defs.append(m);markers.set(color,id);
+  }
+  return "url(#"+markers.get(color)+")";
+ }
+ const {available,seen}=upcomingEdges(),walked=new Set(route.slice(1).map((id,i)=>guideKey(route[i],id))),choices=chosenForks();
+ const layers=["unavailable","future","walked"].map(()=>make("g",{}));svg.append(...layers);
+ chapterEdges=[];
+ const origin=graph.getBoundingClientRect();
+ const boxes=new Map(chart.rows.map(([id])=>[id,$("node-"+id).getBoundingClientRect()]));
+ const rails=[];
+ const links=chart.links||chart.rows.slice(1).map((r,i)=>[chart.rows[i][0],r[0]]);
+ for(const [from,to,caption] of links){
+  const src=boxes.get(from),dst=boxes.get(to);
+  const x=src.right-origin.x+1,y=src.y+src.height/2-origin.y;
+  const tx=dst.left-origin.x-4,ty=dst.y+dst.height/2-origin.y;
+  const mid=tx-x>200?tx-16:x+(tx-x)/2;
+  let path="M"+x+" "+y+" H"+mid+" V"+ty+" H"+tx;
+  const blocked=[...boxes].some(([id,r])=>{
+   if(id===from||id===to)return false;
+   const left=r.left-origin.left-3,right=r.right-origin.left+3,top=r.top-origin.top-4,bottom=r.bottom-origin.top+4;
+   return (left<mid&&right>x&&top<y&&bottom>y)||(left<tx&&right>mid&&top<ty&&bottom>ty)||
+          (left<mid&&right>mid&&top<Math.max(y,ty)&&bottom>Math.min(y,ty));
+  });
+  if(blocked){
+   let lane=rails.findIndex(end=>end<x);if(lane<0)lane=rails.length;rails[lane]=tx;
+   const rail=origin.height-7-lane*5;
+   path="M"+x+" "+y+" H"+(x+8)+" V"+rail+" H"+(tx-8)+" V"+ty+" H"+tx;
+  }
+  const k=guideKey(from,to),tags=lineStyles.get(k)||[],style=tags.at(-1)||commonLine;
+  const active=walked.has(k),dim=!active&&!available.has(k);
+  const state=active?"walked":dim?"unavailable":"future";
+  const line=make("path",{d:path,fill:"none",stroke:style.color,opacity:dim?.35:1,"stroke-width":active?2.8:2.15,"stroke-linejoin":"round","marker-end":arrow(style.color)});
+  if(!active)line.setAttribute("stroke-dasharray","6 4");
+  line.dataset.edge=k;line.dataset.state=state;line.dataset.route=style.key;layers[active?2:dim?0:1].append(line);
+  chapterEdges.push({start:x,end:tx,style});
+  const reason=dim?alternateReason(tags,choices):"";
+  const description=[nodeName(from)+" → "+nodeName(to),...tags.map(t=>t.name),active?"已走过":dim?"当前进度不可达":"尚未走过",reason].filter(Boolean).join(" · ");
+  const tip=make("title",{});tip.textContent=description;line.append(tip);line.style.pointerEvents="stroke";line.style.cursor="pointer";
+  const hit=make("path",{d:path,fill:"none",stroke:"transparent","stroke-width":10});
+  hit.style.pointerEvents="stroke";hit.style.cursor="pointer";hit.append(tip.cloneNode(true));line.before(hit);
+  hit.onclick=line.onclick=()=>inspect(to,true,null,k);
+  const boundary=sectionFor.get(from)!==sectionFor.get(to);
+  const split=links.some(([a,b])=>a===from&&b!==to);
+  const text=(caption||boundary||split)?reason||caption||(tags.length?style.name:""):"";
+  if(text&&links.filter(e=>e[1]===to).length===1){
+   const label=create("span",text,"route-label");label.title=description;label.style.color=dim?"#647068":style.color;
+   label.style.left=dst.x+dst.width/2-origin.x+"px";label.style.top=dst.top-origin.y-2+"px";graph.append(label);
+  }
+ }
+ for(const [id] of chart.rows)$("node-"+id).classList.toggle("unavailable",!seen.has(id)&&!route.includes(id));
+ updatePan();
+}
+function renderGraph(){
+ $("mapTitle").textContent=chart.title;
+ for(const [c,b] of tabs)b.setAttribute("aria-pressed",String(c===sectionFor.get(selected)));
+ const graph=$("graph");
+ if(mountedChart===chart){
+  for(const [id,title] of chart.rows){
+   const node=$("node-"+id);node.classList.toggle("current",id===page);node.classList.toggle("done",id!==page&&route.includes(id));node.setAttribute("aria-pressed",String(id===selected));
+   node.querySelector("strong").textContent=(id===page?"● ":route.includes(id)?"✓ ":"")+title;
+   node.setAttribute("aria-current",id===page?"step":"false");
+  }
+  redrawLines();updatePan();return;
+ }
+ mountedChart=chart;
+ graph.replaceChildren(document.createElementNS("http://www.w3.org/2000/svg","svg"));graph.firstChild.setAttribute("aria-hidden","true");
+ const columns=chart.rows.map((entry,i)=>entry[3]||i+1);
+ graph.style.setProperty("--columns",Math.max(...columns));
+ chart.rows.forEach(([id,title,hint,,lane],i)=>{
+  const gate=id.startsWith("@"),node=create(gate?"div":"button","","flow-node"+(gate?" gate":""));
+  node.id="node-"+id;node.style.gridColumn=columns[i];node.style.gridRow=lane||(chart.links?"1 / span 2":"1");
+  if(gate)node.textContent=title;
+  else{
+   node.classList.toggle("current",id===page);node.classList.toggle("done",id!==page&&route.includes(id));
+   node.setAttribute("aria-pressed",String(id===selected));node.setAttribute("aria-controls","detail");
+   const heading=create("strong",(id===page?"● ":route.includes(id)?"✓ ":"")+title);
+   node.append(heading);
+   const saved=pages[id].walk?.save,sub=create("small",hint);if(saved)sub.append(create("span","⚑ 存档","flag"));node.append(sub);
+   node.setAttribute("aria-current",id===page?"step":"false");node.setAttribute("aria-label",title+"，"+hint+(saved?"，"+saved[0]:""));node.onclick=()=>{inspect(id);if(!matchMedia("(max-width:820px)").matches)document.getElementById("node-"+id).focus({preventScroll:true})};
+  }
+  graph.append(node);
+ });
+ for(const {name,start,width} of chart.bands||[]){
+  const band=create("div","","chapter-band");band.append(create("span",name));band.style.gridColumn=start+" / span "+width;band.style.gridRow="1";graph.append(band);
+ }
+ redrawLines();
+ updatePan();
+}
+new ResizeObserver(redrawLines).observe($("graph"));document.fonts.ready.then(redrawLines);
+function button(label,fn,primary){const b=create("button",label,"btn"+(primary?" primary":""));b.onclick=fn;return b}
+function note(id,cls,title,body){const block=create("div","",cls);block.append(create("strong",title),create("p",body));$(id).append(block)}
+const related=create("div","","related");$("actions").after(related);
+const overview=create("div","","route-overview");overview.id="routeOverview";document.querySelector(".clock").before(overview);
+function locateExit(id){
+ inspect(id,false);const n=$("node-"+id);n.focus({preventScroll:true});
+ if(matchMedia("(max-width:820px)").matches)$("mapPanel").scrollIntoView();
+}
+function renderOverview(live){
+ const tags=(nodeStyles.get(page)||[]).slice();
+ if(facts.route&&!tags.some(s=>s.key===facts.route)){
+  const persistent=[...lineStyles.values()].flat().find(s=>s.key===facts.route);
+  if(persistent)tags.unshift(persistent);
+ }
+ const line=create("p","当前模拟路线　");for(const tag of tags.length?tags:[commonLine])line.append(colorKey(tag));
+ overview.replaceChildren(line);
+ const inspectedTags=lineStyles.get(inspectedEdge)||[];
+ if(inspectedEdge){const p=create("p","查阅连线　");p.append(colorKey(inspectedTags.at(-1)||commonLine));overview.append(p)}
+ const selectedWalk=pages[selected].walk||{},t=evaluateTime(selectedWalk);
+ const sourceEdges=sectionFor.has(selected)?mainChart.links:edges;
+ const outs=sourceEdges.filter(([a])=>a===selected);
+ const localType=routeTypes.get(selected);
+ const previewType=inspectedTags.find(s=>!s.group)?.key||(localType?.length===1?localType[0]:facts.route);
+ const moves=live?movesFrom(selected):outs.filter(([a,b])=>{
+  const required=guideLinks[guideKey(a,b)]?.condition||pages[b].walk?.result;
+  return !required||!previewType||required===previewType;
+ });
+ const missing=live&&(selectedWalk.checks||[]).find(([key])=>facts[key]===false);
+ if(missing||live&&!t.ready){
+  overview.append(create("p",missing?"先完成前置 · "+missing[1]:"下一步 · 等到第 "+t.nextDay+" 天 "+pad(t.nextHour)+":00"));
+ }else if(moves.length){
+  overview.append(create("p",live?(moves.length===1?"下一站":"下一处分歧"):"此处通往","muted"));
+  for(const [a,b] of moves){
+   const k=guideKey(a,b),style=lineStyles.get(k)?.at(-1)||commonLine;
+   const name=nodeName(b),label=guideLinks[k]?.label;
+   const button=create("button",(moves.length>1&&label?label+" → ":"")+name+" ↗");
+   button.style.color=style.color;button.title="定位下一步 · "+pages[b].title[0];button.setAttribute("aria-label",button.title);
+   button.onclick=()=>locateExit(b);overview.append(button);
+  }
+ }
+ if(live){
+  for(const [a,b] of outs){
+   if(moves.some(e=>e[1]===b))continue;
+   const required=guideLinks[guideKey(a,b)]?.condition||pages[b].walk?.result;
+   if(required&&facts.route&&required!==facts.route)overview.append(create("p",nodeName(b)+" · 需"+data.walkthrough.facts[required].label,"muted"));
+  }
+ }else{
+  const reason=alternateReason(inspectedEdge?inspectedTags:nodeStyles.get(selected),chosenForks());
+  if(reason&&!route.includes(selected))overview.append(create("p",reason+"，可单独试走。","muted"));
+ }
+}
+function addRelated(node){
+ related.replaceChildren();
+ const items=Object.entries(data.cgs).filter(([,v])=>v.node===selected);
+ if(items.length)related.append(create("h3","这个节点的 CG 走法"));
+ for(const [key,cg] of items){
+  const el=create("details");el.open=key===positionedCG;
+  el.append(create("summary",cg.title[0]),create("p",cg.route[0]),create("p",cg.condition[0]));related.append(el);
+ }
+ const src=create("details","","source-info");src.append(create("summary","查看脚本位置"),create("p",node.source.file+" · "+node.source.lines.join("–")));
+ if(node.evidence)src.append(create("p",node.evidence));related.append(src);
+ if(sectionFor.has(selected)){
+  const side=edges.filter(([a,b])=>a===selected&&!guideLinks[guideKey(a,b)]&&!sectionFor.has(b));
+  if(side.length){const list=create("details");list.append(create("summary","相关支线（"+side.length+"）"));
+   for(const [a,b] of side){const el=button(nodeName(b),()=>locateExit(b));el.style.color=(lineStyles.get(guideKey(a,b))?.at(-1)||commonLine).color;list.append(el)}
+   related.append(list);
+  }
+ }
+}
+function evaluateTime(w){
+ const hrs=w.hours,rule=w.dayRule,due=w.due;
+ let earliest=w.minDay||1;
+ if(rule)earliest=Math.max(earliest,facts[rule.fact]?rule.yes:rule.no);
+ if(due)earliest=Math.max(earliest,(clocks[due.clock]??1)+due.days);
+ const open=!hrs||(hrs[0]<=hrs[1]?hour>=hrs[0]&&hour<=hrs[1]:hour>=hrs[0]||hour<=hrs[1]);
+ let nextDay=Math.max(day,earliest),nextHour=hour;
+ if(!open){if(nextDay===day&&hrs[0]<=hrs[1]&&hour>hrs[1])nextDay++;nextHour=hrs[0]}
+ return {ready:day>=earliest&&open,late:due?.exact&&day>earliest,earliest,nextDay,nextHour};
+}
+function render(focus=false){
+ const n=pages[selected],w=n.walk||{},live=selected===page;
+ renderGraph();$("lookup").value=positionedCG?"cg:"+positionedCG:selected;
+ const section=sectionFor.get(selected)||chart;
+ $("chapter").textContent=(live?"当前进度":"查阅节点")+" · "+section.name;
+ $("title").textContent=nodeName(selected);$("place").textContent=w.place||n.title[0];
+ $("hour").value=hour;$("day").value=day;
+ const lines=n.description[0].split("\n").filter(s=>s&&!s.startsWith("存档提醒："));
+ $("lead").textContent=lines.shift()||"";$("steps").replaceChildren(...lines.map(s=>create("li",s)));
+ $("more").hidden=!w.help;if(w.help){$("question").textContent=w.help[0];$("answer").textContent=w.help[1]}if(focus)$("more").open=false;
+ for(const id of ["conditions","warn","wait","actions"])$(id).replaceChildren();
+ addRelated(n);renderOverview(live);
+ document.querySelector(".clock").style.display=live?"":"none";
+ let ready=true;
+ if(live){
+  if(w.dayRule){const k=w.dayRule.fact,box=create("div","","branch"),label=create("label"),cb=document.createElement("input");cb.type="checkbox";cb.id="fact-"+k;cb.checked=facts[k];cb.onchange=()=>{facts[k]=cb.checked;render();$("fact-"+k).focus()};label.append(cb,document.createTextNode(data.walkthrough.facts[k].label));box.append(label);$("conditions").append(box)}
+  if(w.due){
+   const k=w.due.clock,box=create("div","","branch"),label=create("label",data.walkthrough.clocks[k]+"的日期　"),start=document.createElement("input");start.type="number";start.min=1;start.max=9999;start.value=clocks[k]??1;start.onchange=()=>{if(start.valueAsNumber>0)clocks[k]=Math.min(9999,Math.trunc(start.valueAsNumber));render()};label.append(start);box.append(label);$("conditions").append(box);
+  }
+  const t=evaluateTime(w);ready=t.ready;
+  const missing=[];
+  for(const [flag,title] of w.checks||[]){
+   const row=create("div","","branch"),label=create("label"),cb=document.createElement("input");
+   cb.type="checkbox";cb.id="prereq-"+flag;cb.checked=facts[flag]!==false;
+   cb.onchange=()=>{facts[flag]=cb.checked;render();$("prereq-"+flag).focus()};
+   label.append(cb,document.createTextNode(title));row.append(label);$("conditions").append(row);
+   if(!cb.checked)missing.push(flag);
+  }
+  $("window").textContent=w.hours?"时段　"+pad(w.hours[0])+":00–"+pad(w.hours[1])+":59":w.due?"目标　第 "+t.earliest+" 天":"";
+  if(missing.length){
+   ready=false;
+   for(const flag of missing){
+    const from=Object.keys(pages).find(k=>pages[k].walk?.setFlag===flag);
+    if(from){note("wait","wait","先完成 · "+nodeName(from),pages[from].walk.place);$("actions").append(button("查看前置走法",()=>inspect(from)))}
+   }
+  }else if(!ready){note("wait","wait","等到第 "+t.nextDay+" 天 "+pad(t.nextHour)+":00","到这个时段，再去上方标出的地点。");$("actions").append(button("模拟到可行动的时间",()=>{day=t.nextDay;hour=t.nextHour;render()},true))}
+  else if(t.late)note("wait","wait","已错过当日事件","回到地点会进入迟到分支。可读取开始计时前的档重走。");
+ }
+ if(w.save&&(!live||ready||!w.dayRule))note("warn","warning",...w.save);
+ if(!live){
+  if(!sectionFor.has(selected)&&edges.some(([a,b])=>a===page&&b===selected))$("actions").append(button("沿此支线前进",()=>visit(selected),true));
+  $("actions").append(button("从此节点模拟",()=>jumpTo(selected),!$("actions").children.length),button("回到当前进度",()=>inspect(page,false)));return
+ }
+ if(ready){
+  const moves=movesFrom(selected);
+  for(const [i,[a,b]] of moves.entries()){
+   const meta=guideLinks[guideKey(a,b)]||{},name=nodeName(b);
+   $("actions").append(button(meta.label?meta.label+" → "+name:"下一步 · "+name,()=>visit(b),i===0));
+  }
+  if(!moves.length)$("actions").append(create("span",w.terminal|| (sectionFor.has(selected)?"已到本版主线指引终点。":"此条目已读完，可从攻略目录继续查看。")));
+ }
+ const previous=create("button","返回上一步","back");previous.disabled=!trail.length;previous.onclick=back;$("actions").append(previous);
+}
+$("day").onchange=()=>{const n=$("day").valueAsNumber;if(Number.isFinite(n))day=Math.min(9999,Math.max(1,Math.trunc(n)));render()};
+$("hour").onchange=()=>{hour=Number($("hour").value);render()};
+$("chooseData").onclick=()=>$("dataFile").click();
+$("dataFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{useGuide(JSON.parse((await f.text()).replace(/^\uFEFF/,"")),"已读取 "+f.name)}catch(err){$("source").textContent="读取失败 · "+err.message}e.target.value=""};
+async function loadData(){
+ const snapshot=JSON.parse($("game-guide").textContent);
+
+ useGuide(snapshot,"游戏 guide.json 离线快照");
+}
+loadData();
+</script>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ren’Py 攻略制作"
+  short_description: "从已解包的 Ren’Py 脚本生成攻略数据和可复用的游戏内插件"
+  default_prompt: "用 $renpy-story-guide 从已反编译的 Ren’Py 脚本生成攻略数据与游戏内插件。"
