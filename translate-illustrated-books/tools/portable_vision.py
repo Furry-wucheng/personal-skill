@@ -7,6 +7,17 @@ from PIL import Image
 from weights import MODELS, cache_dir
 
 
+ONNX_DEVICES = {
+    "cuda": "CUDAExecutionProvider",
+    "directml": "DmlExecutionProvider",
+    "coreml": "CoreMLExecutionProvider",
+    "migraphx": "MIGraphXExecutionProvider",
+    "rocm": "ROCMExecutionProvider",
+    "openvino": "OpenVINOExecutionProvider",
+    "cpu": "CPUExecutionProvider",
+}
+
+
 @lru_cache(maxsize=2)
 def session(name, path, device):
     path = path or cache_dir() / MODELS[name][0]
@@ -16,16 +27,26 @@ def session(name, path, device):
         import onnxruntime as ort
     except ImportError as exc:
         raise RuntimeError("Install the standalone runtime with environment.py --install ENV --onnx") from exc
-    providers = ["CPUExecutionProvider"]
     if device == "mps":
-        raise ValueError("Use --device cpu with this ONNX runtime or --engine for the project's MPS backend")
-    cuda = "CUDAExecutionProvider"
-    if device in {"auto", "cuda"} and cuda in ort.get_available_providers():
-        providers.insert(0, cuda)
-    engine = ort.InferenceSession(str(path), providers=providers)
-    if device == "cuda" and cuda not in engine.get_providers():
-        raise RuntimeError("CUDA provider unavailable. Check onnxruntime-gpu and its CUDA libraries")
-    print(f"{name}: {path.name}, session providers: {engine.get_providers()}")
+        raise ValueError("Use --device coreml for standalone ONNX or --engine for the project's MPS backend")
+    available = ort.get_available_providers()
+    cpu = ONNX_DEVICES["cpu"]
+    provider = (next((item for item in ONNX_DEVICES.values() if item in available), cpu)
+                if device == "auto" else ONNX_DEVICES[device])
+    if provider not in available:
+        raise RuntimeError(f"{provider} unavailable in this runtime. Available providers: {available}")
+    providers = [provider, cpu] if provider != cpu else [cpu]
+    options = ort.SessionOptions()
+    if provider == ONNX_DEVICES["directml"]:
+        options.enable_mem_pattern = False
+        options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    engine = ort.InferenceSession(str(path), sess_options=options, providers=providers)
+    active = engine.get_providers()
+    if device != "auto":
+        if provider not in active:
+            raise RuntimeError(f"{provider} failed to initialize. Session providers: {active}")
+        engine.disable_fallback()
+    print(f"{name}: {path.name}, session providers: {active}")
     return engine
 
 

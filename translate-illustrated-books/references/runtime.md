@@ -14,8 +14,10 @@
 
 | 配置 | 在 `runtimes/` 下的目录 | 安装参数 |
 | --- | --- | --- |
-| 轻量环境及可选 CPU 推理 | `py312-cpu/` | `--profile cpu`，按需加 `--onnx` |
+| 轻量环境及可选 CPU 或 CoreML 推理 | `py312-cpu/` | `--profile cpu`，按需加 `--onnx` |
 | CUDA 推理 | `py312-gpu/` | `--profile gpu --onnx` |
+| Windows DirectML 推理 | `py312-directml/` | `--profile directml --onnx` |
+| 与宿主 ROCm 匹配的 AMD MIGraphX | `py312-migraphx/` | 在专用环境中安装 AMD 提供的匹配 wheel |
 | 完整项目后端 | `py312-engine-<项目目录名>-<配置>/` | `--engine ENGINE_ROOT --profile PROFILE` |
 
 环境探测后，用已验证的解释器执行 `tools/environment.py --install ENV`，其中 `ENV` 为上表对应目录的绝对路径。PDF 输出或通过 PyMuPDF 读 PDF 时加 `--pdf`。例如确认需要新建 CPU 环境后，在技能目录中可运行以下命令。
@@ -26,7 +28,7 @@ uv run --no-project --no-python-downloads --python 3.12 tools/environment.py --i
 
 安装器会输出虚拟环境的解释器路径。复用缓存环境时，Windows 下的解释器在 `Scripts/python.exe`，macOS 和 Linux 下在 `bin/python`。后续用经核对的解释器运行 `book.py`。
 
-先检查轻量环境已安装的依赖是否满足要求。需要下载时，按 PyPI、清华 TUNA 镜像的顺序查询 Pillow 的索引信息，选中第一个通过探测的源后才开始安装。两个源均未通过时，报告探测失败。已有 pip 索引、本地包源或离线配置时，沿用该配置。`uv` 引导安装 Python 和 `--engine` 安装完整后端时，由各自的工具管理下载源。
+先检查轻量环境已安装的依赖是否满足要求。需要下载时，按 PyPI、清华 TUNA 镜像的顺序查询本次所需包的索引信息，包含选中的 ONNX Runtime 变体。选中第一个通过探测的源后才开始安装。两个源均未通过时，报告探测失败。已有 pip 索引、本地包源或离线配置时，沿用该配置。`uv` 引导安装 Python 和 `--engine` 安装完整后端时，由各自的工具管理下载源。
 
 ZIP/CBZ 解包使用标准库，拆页和回填使用 Pillow。Poppler 输入使用 PATH 中的 pdfinfo 和 pdftoppm，若有 pdftotext 会同时生成文字提示。自动模式优先选择这套组合，否则使用 PyMuPDF。可以为整项任务固定后端。PDF 输出使用 PyMuPDF 写入逐页图像。PNG、JPEG、WebP、BMP 和单帧 TIFF 均可作为页图；文字型 EPUB 与多帧 TIFF 需要单独适配。
 
@@ -34,7 +36,20 @@ ZIP/CBZ 解包使用标准库，拆页和回填使用 Pillow。Poppler 输入使
 
 默认由视觉模型在原页上选区，计划中的 erase 和 place 分别指定擦字和排版范围。带文字层的 PDF 可以直接用 PyMuPDF 生成的位置提示。这两条路线使用轻量环境即可。纯色填充只需 Pillow；浅色扫描纸的局部修补按需加 `--paper` 安装 OpenCV。
 
-任务需要本地模型且环境缺少推理能力时，按上表给 CPU 环境增加 `--onnx`。在已具备兼容 CUDA 运行库的 NVIDIA 设备上，使用对应的 GPU 环境。执行推理时加 `--device cuda` 要求 CUDA provider 成功加载。推理命令会显示会话启用的 provider；实际算子分配取决于模型和运行库。
+### 选择并验证推理后端
+
+确实需要 CTD 或 LaMa 时，由执行任务的代理根据宿主实际能力选后端。先用 `environment.py` 查看系统、架构和已有 ONNX Runtime 报告的 provider。需要辨认显卡和运行库时，Windows 可查 `Get-CimInstance Win32_VideoController`，Linux 可用 `lspci`、`rocminfo` 或 `amd-smi`，macOS 可用 `system_profiler SPDisplaysDataType`，NVIDIA 可运行 `nvidia-smi`。根据实际输出核对设备、驱动、解释器、wheel 和系统库的兼容性。
+
+| 探测结果 | 合适的推理选项 |
+| --- | --- |
+| NVIDIA，且驱动、CUDA 和 cuDNN 与所选 wheel 兼容 | `--profile gpu --onnx`，推理用 `--device cuda`。见 [CUDA 兼容矩阵](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html)。 |
+| Windows，显卡和驱动支持 DirectML，包括兼容的 AMD、Intel 或 NVIDIA 显卡 | `--profile directml --onnx`，推理用 `--device directml`。见 [DirectML 要求](https://onnxruntime.ai/docs/execution-providers/DirectML-ExecutionProvider.html)。 |
+| macOS，安装的 ONNX Runtime wheel 提供 CoreML | `--profile cpu --onnx` 使用包含 CoreML 的 macOS wheel，推理用 `--device coreml`。已有项目的 PyTorch MPS 可通过 `--engine` 复用。见 [CoreML 安装说明](https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html)。 |
+| Linux AMD，已有兼容的 ROCm 环境 | 优先复用可用的 MIGraphX 或 ROCm provider，使用 `--device migraphx` 或 `--device rocm`。需要独立 wheel 时按宿主的 ROCm、系统和 Python 版本匹配 AMD 的官方发行物，先探测文件地址再下载。也可复用已验证的项目 ROCm 后端。见 [MIGraphX 兼容矩阵](https://onnxruntime.ai/docs/execution-providers/MIGraphX-ExecutionProvider.html)。 |
+| 已有带内置 OpenVINO provider 的兼容 ONNX Runtime | 验证可用后，以 `--device openvino` 复用。 |
+| 无法验证兼容的加速后端 | `--profile cpu --onnx`，推理用 `--device cpu`。 |
+
+先复用已有可用后端。确需安装时只为所选后端配置一个对应环境，每个环境安装一种 ONNX Runtime wheel。已有模型权重可跨这些环境复用。选定后用 `detect` 或 `render` 在一页上实跑，显式传入所选 `--device`，核对会话报告的 provider 和结果。指定 provider 初始化失败时，报告原因，再按探测结果选择另一条可用路线。`--device auto` 从当前环境报告的受支持 provider 中选择；会话内部分算子可能由 CPU 执行。
 
 | 任务 | 独立模型 | agent 执行的操作 |
 |---|---|---|

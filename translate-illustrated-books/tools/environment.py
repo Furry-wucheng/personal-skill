@@ -19,6 +19,21 @@ PYPI_INDEXES = (
     "https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple",
 )
 PIP_SOURCE_OPTIONS = {"index-url", "pypi-url", "extra-index-url", "no-index", "find-links"}
+ONNX_PACKAGES = {"cpu": "onnxruntime", "gpu": "onnxruntime-gpu", "directml": "onnxruntime-directml"}
+
+
+def index_has_packages(pip, index, packages):
+    for specifier in packages:
+        name = specifier.partition(">=")[0]
+        try:
+            probe = subprocess.run([*pip, "index", "versions", name, "--index-url", index,
+                                    "--no-cache-dir", "--disable-pip-version-check", "--retries", "0", "--timeout", "5"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+        except subprocess.TimeoutExpired:
+            return False
+        if probe.returncode:
+            return False
+    return True
 
 
 def install_packages(python, packages):
@@ -37,19 +52,23 @@ def install_packages(python, packages):
         return
 
     for index in PYPI_INDEXES:
-        try:
-            probe = subprocess.run([*pip, "index", "versions", "Pillow", "--index-url", index,
-                                    "--no-cache-dir", "--disable-pip-version-check", "--retries", "0", "--timeout", "5"],
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
-        except subprocess.TimeoutExpired:
-            continue
-        if probe.returncode == 0:
+        if index_has_packages(pip, index, packages):
             print(f"Selected package index: {index}", file=sys.stderr)
             subprocess.run([*pip, "install", "--index-url", index, "--disable-pip-version-check", *packages],
                            check=True)
             return
 
     raise RuntimeError(f"No package index passed the network check: {', '.join(PYPI_INDEXES)}")
+
+
+def onnx_runtime_info():
+    if importlib.util.find_spec("onnxruntime") is None:
+        return None
+    try:
+        import onnxruntime as ort
+    except (ImportError, OSError, RuntimeError) as exc:
+        return {"error": str(exc)}
+    return {"version": ort.__version__, "providers": ort.get_available_providers()}
 
 
 def main():
@@ -61,7 +80,8 @@ def main():
     parser.add_argument("--fetch", choices=MODELS, help="Fetch one model and verify its SHA-256")
     parser.add_argument("--models", type=Path, default=cache_dir(), help="Model download directory")
     parser.add_argument("--engine", type=Path, help="Install the full backend from this checkout")
-    parser.add_argument("--profile", choices=["auto", "cpu", "gpu", "amd", "metal"], default="auto")
+    parser.add_argument("--profile", choices=["auto", *ONNX_PACKAGES, "amd", "metal"], default="auto",
+                        help="Standalone ONNX: cpu, gpu (CUDA), directml; full engine also supports amd and metal")
     args = parser.parse_args()
     if args.fetch:
         print(fetch(args.fetch, args.models))
@@ -70,16 +90,20 @@ def main():
     if not args.install:
         print(json.dumps({
             "python": sys.executable, "version": platform.python_version(), "platform": platform.platform(),
+            "architecture": platform.machine(), "onnx_runtime": onnx_runtime_info(),
             "modules": {m: bool(importlib.util.find_spec(m)) for m in ["PIL", "pymupdf", "cv2", "onnxruntime", "torch"]},
             "model_cache": str(args.models),
-            "tools": {t: shutil.which(t) for t in ["uv", "pdfinfo", "pdftoppm", "pdftotext", "nvidia-smi"]},
+            "tools": {t: shutil.which(t) for t in ["uv", "pdfinfo", "pdftoppm", "pdftotext", "nvidia-smi",
+                                                "rocminfo", "amd-smi", "lspci", "system_profiler"]},
         }, ensure_ascii=False, indent=2))
         return
     if sys.version_info[:2] != (3, 12) and args.engine:
         parser.error("Use Python 3.12 for the project engine")
     profile = args.profile
     if args.onnx and (args.engine or profile in {"amd", "metal"}):
-        parser.error("Use the standalone --onnx profile auto/cpu or gpu (CUDA), or choose the separate --engine route")
+        parser.error("Use the standalone --onnx profile auto, cpu, gpu or directml, or the separate --engine route")
+    if profile == "directml" and (not args.onnx or sys.platform != "win32"):
+        parser.error("The directml profile requires Windows and --onnx")
     if args.engine and profile == "auto" and sys.platform == "darwin" and platform.machine() == "arm64":
         profile = "metal"
     env = args.install.resolve()
@@ -112,7 +136,7 @@ def main():
         if args.paper:
             packages.append("opencv-python-headless>=4.8,<6")
         if args.onnx:
-            packages.append("onnxruntime-gpu>=1.20,<2" if profile == "gpu" else "onnxruntime>=1.20,<2")
+            packages.append(f"{ONNX_PACKAGES[profile if profile != 'auto' else 'cpu']}>=1.20,<2")
         install_packages(python, packages)
     print(python)
 

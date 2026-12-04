@@ -32,4 +32,6 @@ git clone https://github.com/Furry-wucheng/personal-skill.git
 
 运行任务前先探测本机工具，复用用户或项目已有的环境、已缓存的解释器和通过校验的模型。优先用 `uv` 离线查找 Python 3.12，只有 `uv` 不可用时才检查 `python`。确需新建环境时统一放在 `~/.cache/illustrated-books/runtimes/`，默认 CPU 环境为 `py312-cpu/`。需要联网获取依赖或模型时，先探测下载源再下载。[环境探测与安装步骤](translate-illustrated-books/references/runtime.md)
 
+需要本地推理时，由代理根据系统、显卡、驱动和现有库选择合适的后端。可选路线包括 NVIDIA CUDA、Windows DirectML、macOS CoreML、已有 AMD ROCm/MIGraphX 或 OpenVINO 环境，以及 CPU。先复用，再按需安装对应运行时，并用一页实际验证。
+
 其他技能的运行环境和使用说明见各自的 `SKILL.md`。

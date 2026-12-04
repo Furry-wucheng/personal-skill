@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, PngImagePlugin
 
 from layout import box, detect, digest, render, validate
 from pages import numbers, prepare, read_json, write_json
+from portable_vision import ONNX_DEVICES
 
 
 DIRECTORY_FORMATS = ("png", "plans")
@@ -144,13 +145,16 @@ def main():
             backend = p.add_mutually_exclusive_group()
             backend.add_argument("--engine", type=Path, help="Reuse an existing full project installation")
             backend.add_argument("--model", type=Path, help="Standalone CTD (detect) or LaMa (render) ONNX file")
-            p.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
+            p.add_argument("--device", choices=["auto", *ONNX_DEVICES, "mps"], default="auto",
+                           help="Inference backend (mps is available with --engine)")
         if command == "render":
             p.add_argument("--font", type=Path)
         if command == "preview":
             p.add_argument("--crop", type=int, nargs=4, metavar=("L", "T", "R", "B"))
             p.add_argument("--max-side", type=int, default=1400)
     args = cli.parse_args()
+    if args.command in {"detect", "render"} and args.engine and args.device not in {"auto", "cpu", "cuda", "mps"}:
+        cli.error("--engine supports --device auto, cpu, cuda or mps")
     if args.command == "export":
         args.formats = args.formats or ["png"]
         for fmt in args.formats:
