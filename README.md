@@ -12,6 +12,14 @@
 
 ## 安装
 
+只安装一个技能时，在 Codex 中指定该技能在 GitHub 上的目录。
+
+```text
+$skill-installer 请安装 https://github.com/Furry-wucheng/personal-skill/tree/main/translate-illustrated-books
+```
+
+如果要手动安装或把技能放进某个项目，可以先克隆仓库。
+
 ```sh
 git clone https://github.com/Furry-wucheng/personal-skill.git
 ```
@@ -20,4 +28,8 @@ git clone https://github.com/Furry-wucheng/personal-skill.git
 
 > 用 `$translate-illustrated-books` 将 `./示例漫画.cbz` 的第 3–5 页译成简体中文，保留原版式。
 
-各技能的运行环境和使用说明见对应的 `SKILL.md`。图文书翻译的可选依赖和模型会先探测下载源，再从可用源下载。 [图文书翻译运行环境](translate-illustrated-books/references/runtime.md)
+## 图文书翻译运行环境
+
+运行任务前先探测本机工具，复用用户或项目已有的环境、已缓存的解释器和通过校验的模型。优先用 `uv` 离线查找 Python 3.12，只有 `uv` 不可用时才检查 `python`。确需新建环境时统一放在 `~/.cache/illustrated-books/runtimes/`，默认 CPU 环境为 `py312-cpu/`。需要联网获取依赖或模型时，先探测下载源再下载。[环境探测与安装步骤](translate-illustrated-books/references/runtime.md)
+
+其他技能的运行环境和使用说明见各自的 `SKILL.md`。
